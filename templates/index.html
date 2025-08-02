@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Agent Prompt Consolidator</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            border-bottom: 3px solid #007bff;
+            padding-bottom: 10px;
+        }
+        
+        .agent-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background-color: #fafafa;
+        }
+        
+        .agent-title {
+            font-size: 1.4em;
+            font-weight: bold;
+            color: #007bff;
+            margin-bottom: 15px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #555;
+        }
+        
+        textarea {
+            width: 100%;
+            min-height: 120px;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            resize: vertical;
+            box-sizing: border-box;
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: #007bff;
+            box-shadow: 0 0 5px rgba(0, 123, 255, 0.3);
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .analyze-btn, .synergy-btn {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .analyze-btn {
+            background-color: #007bff;
+            color: white;
+        }
+        
+        .analyze-btn:hover {
+            background-color: #0056b3;
+        }
+        
+        .synergy-btn {
+            background-color: #28a745;
+            color: white;
+        }
+        
+        .synergy-btn:hover {
+            background-color: #1e7e34;
+        }
+        
+        .analyze-btn:disabled, .synergy-btn:disabled {
+            background-color: #6c757d;
+            cursor: not-allowed;
+        }
+        
+        .tools-checkboxes {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 8px;
+        }
+        
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: normal;
+            cursor: pointer;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            transition: background-color 0.2s;
+        }
+        
+        .checkbox-label:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .checkbox-label input[type="checkbox"] {
+            margin: 0;
+        }
+        
+        .results {
+            margin-top: 30px;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background-color: #f8f9fa;
+            display: none;
+        }
+        
+        .results-title {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 15px;
+        }
+        
+        .similarity-score {
+            font-size: 1.1em;
+            font-weight: bold;
+            margin-bottom: 15px;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        
+        .score-high { background-color: #d4edda; color: #155724; }
+        .score-medium { background-color: #fff3cd; color: #856404; }
+        .score-low { background-color: #f8d7da; color: #721c24; }
+        
+        .results-content {
+            background: white;
+            padding: 15px;
+            border-radius: 5px;
+            white-space: pre-wrap;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.5;
+            border: 1px solid #e9ecef;
+        }
+        
+        .loading {
+            text-align: center;
+            color: #007bff;
+            font-style: italic;
+        }
+        
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 5px;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .status-icon {
+            font-size: 1.2em;
+            margin-right: 8px;
+        }
+        
+        .gpts-selection-panel {
+            margin-bottom: 40px;
+            padding: 25px;
+            border: 2px solid #007bff;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        }
+        
+        .gpts-selection-panel h2 {
+            color: #007bff;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .gpts-canvas {
+            position: relative;
+            width: 100%;
+            height: 400px;
+            border: 2px dashed #007bff;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            overflow: hidden;
+            margin-bottom: 15px;
+            cursor: grab;
+        }
+        
+        .gpts-canvas:active {
+            cursor: grabbing;
+        }
+        
+        .canvas-instructions {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #ffffff;
+            font-style: italic;
+            pointer-events: none;
+            z-index: 1;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+        }
+        
+        .gpt-point {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #007bff;
+            border: 3px solid #ffffff;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 12px;
+            transition: all 0.3s;
+            z-index: 10;
+            box-shadow: 0 2px 8px rgba(0, 123, 255, 0.3);
+        }
+        
+        .gpt-point:hover {
+            transform: scale(1.2);
+            box-shadow: 0 4px 12px rgba(0, 123, 255, 0.5);
+        }
+        
+        .gpt-point.selected {
+            background: #28a745;
+            border-color: #20c997;
+            transform: scale(1.1);
+        }
+        
+        .gpt-point.disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+        
+        .gpt-tooltip {
+            position: absolute;
+            bottom: 45px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+            z-index: 20;
+        }
+        
+        .gpt-point:hover .gpt-tooltip {
+            opacity: 1;
+        }
+        
+        .selection-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 6px;
+        }
+        
+        .auto-load-info {
+            color: #28a745;
+            font-size: 14px;
+            font-style: italic;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+                margin: 10px;
+            }
+            
+            textarea {
+                min-height: 100px;
+            }
+            
+            .button-group {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .tools-checkboxes {
+                grid-template-columns: 1fr;
+            }
+            
+            .gpts-canvas {
+                height: 300px;
+            }
+            
+            .selection-info {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <h1>🤖 AI Agent Prompt Consolidator</h1>
+        
+        <!-- GPTs選択パネル -->
+        <div class="gpts-selection-panel">
+            <h2>📚 GPTs Library</h2>
+            <div class="gpts-canvas" id="gpts-canvas">
+                <div class="canvas-instructions">
+                    GPTsを選択してください（2つまで選択可能）
+                </div>
+            </div>
+            <div class="selection-info">
+                <div id="selection-count">選択中: 0/2</div>
+                <div class="auto-load-info">
+                    ✨ 選択すると自動でデータが読み込まれます
+                </div>
+            </div>
+        </div>
+        
+        <div class="agent-section">
+            <div class="agent-title">📋 Agent 1</div>
+            
+            <div class="form-group">
+                <label for="instructions1">Instructions:</label>
+                <textarea id="instructions1" placeholder="Agent 1の指示内容を入力してください..."></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label>Available Tools:</label>
+                <div class="tools-checkboxes">
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="tools1" value="Web Search"> Web Search
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="tools1" value="Canvas"> Canvas
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="tools1" value="4o Image Generation"> 4o Image Generation
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="tools1" value="Code Interpreter & Data Analysis"> Code Interpreter & Data Analysis
+                    </label>
+                </div>
+            </div>
+        </div>
+        
+        <div class="agent-section">
+            <div class="agent-title">📋 Agent 2</div>
+            
+            <div class="form-group">
+                <label for="instructions2">Instructions:</label>
+                <textarea id="instructions2" placeholder="Agent 2の指示内容を入力してください..."></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label>Available Tools:</label>
+                <div class="tools-checkboxes">
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="tools2" value="Web Search"> Web Search
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="tools2" value="Canvas"> Canvas
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="tools2" value="4o Image Generation"> 4o Image Generation
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="tools2" value="Code Interpreter & Data Analysis"> Code Interpreter & Data Analysis
+                    </label>
+                </div>
+            </div>
+        </div>
+        
+        <div class="button-group">
+            <button class="analyze-btn" onclick="analyzePrompts()">
+                🔍 類似性を分析
+            </button>
+            <button class="synergy-btn" onclick="synergizePrompts()">
+                ⚡ シナジー分析
+            </button>
+        </div>
+        
+        <div id="results" class="results">
+            <div class="results-title">📊 分析結果</div>
+            <div id="similarity-score" class="similarity-score"></div>
+            <div id="results-content" class="results-content"></div>
+        </div>
+    </div>
+
+    <script>
+        // グローバル変数
+        let gptsData = [];
+        let selectedGPTs = [];
+        
+        // Three.js関連の変数
+        let scene, camera, renderer, sphereGroup;
+        let gptSpheres = [];
+        let isDragging = false;
+        let previousMousePosition = {
+            x: 0,
+            y: 0
+        };
+        let hoveredSphere = null;
+        const raycaster = new THREE.Raycaster();
+        
+        function getSelectedTools(agentNumber) {
+            const checkboxes = document.querySelectorAll(`input[name="tools${agentNumber}"]:checked`);
+            return Array.from(checkboxes).map(cb => cb.value);
+        }
+        
+        function getInputData() {
+            return {
+                instructions1: document.getElementById('instructions1').value,
+                tools1: getSelectedTools(1),
+                instructions2: document.getElementById('instructions2').value,
+                tools2: getSelectedTools(2)
+            };
+        }
+        
+        function validateInput(data) {
+            if (!data.instructions1.trim() || !data.instructions2.trim()) {
+                alert('両方のAgentのInstructionsを入力してください');
+                return false;
+            }
+            
+            if (data.tools1.length === 0 || data.tools2.length === 0) {
+                alert('両方のAgentで少なくとも1つずつツールを選択してください');
+                return false;
+            }
+            
+            return true;
+        }
+        
+        async function analyzePrompts() {
+            const button = document.querySelector('.analyze-btn');
+            const synergyButton = document.querySelector('.synergy-btn');
+            const results = document.getElementById('results');
+            const scoreDiv = document.getElementById('similarity-score');
+            const contentDiv = document.getElementById('results-content');
+            
+            const data = getInputData();
+            
+            if (!validateInput(data)) {
+                return;
+            }
+            
+            // ローディング状態
+            button.disabled = true;
+            synergyButton.disabled = true;
+            button.textContent = '🔄 分析中...';
+            results.style.display = 'block';
+            scoreDiv.innerHTML = '';
+            contentDiv.innerHTML = '<div class="loading">類似性分析中です。しばらくお待ちください...</div>';
+            
+            try {
+                const response = await fetch('/analyze', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (result.error) {
+                    contentDiv.innerHTML = `<div class="error">❌ ${result.error}</div>`;
+                    scoreDiv.innerHTML = '';
+                } else {
+                    displaySimilarityResults(result);
+                }
+                
+            } catch (error) {
+                contentDiv.innerHTML = `<div class="error">❌ 通信エラー: ${error.message}</div>`;
+                scoreDiv.innerHTML = '';
+            } finally {
+                button.disabled = false;
+                synergyButton.disabled = false;
+                button.textContent = '🔍 類似性を分析';
+            }
+        }
+        
+        async function synergizePrompts() {
+            const button = document.querySelector('.analyze-btn');
+            const synergyButton = document.querySelector('.synergy-btn');
+            const results = document.getElementById('results');
+            const scoreDiv = document.getElementById('similarity-score');
+            const contentDiv = document.getElementById('results-content');
+            
+            const data = getInputData();
+            
+            if (!validateInput(data)) {
+                return;
+            }
+            
+            // ローディング状態
+            button.disabled = true;
+            synergyButton.disabled = true;
+            synergyButton.textContent = '⚡ 分析中...';
+            results.style.display = 'block';
+            scoreDiv.innerHTML = '';
+            contentDiv.innerHTML = '<div class="loading">シナジー分析中です。しばらくお待ちください...</div>';
+            
+            try {
+                const response = await fetch('/synergy', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (result.error) {
+                    contentDiv.innerHTML = `<div class="error">❌ ${result.error}</div>`;
+                    scoreDiv.innerHTML = '';
+                } else {
+                    displaySynergyResults(result);
+                }
+                
+            } catch (error) {
+                contentDiv.innerHTML = `<div class="error">❌ 通信エラー: ${error.message}</div>`;
+                scoreDiv.innerHTML = '';
+            } finally {
+                button.disabled = false;
+                synergyButton.disabled = false;
+                synergyButton.textContent = '⚡ シナジー分析';
+            }
+        }
+        
+        function displaySimilarityResults(result) {
+            const scoreDiv = document.getElementById('similarity-score');
+            const contentDiv = document.getElementById('results-content');
+            const score = result.similarity_score;
+            
+            // スコア表示
+            let scoreClass = 'score-low';
+            let statusIcon = '⏸️';
+            let statusText = '低類似度 - 統合は不要';
+            
+            if (score >= 7) {
+                scoreClass = 'score-high';
+                statusIcon = '🔄';
+                statusText = '高類似度 - 統合推奨';
+            } else if (score >= 4) {
+                scoreClass = 'score-medium';
+                statusIcon = '⚖️';
+                statusText = '中程度の類似度';
+            }
+            
+            scoreDiv.className = `similarity-score ${scoreClass}`;
+            scoreDiv.innerHTML = `
+                <span class="status-icon">${statusIcon}</span>
+                類似度スコア: ${score}/10 - ${statusText}
+            `;
+            
+            // 結果表示
+            if (result.action === 'consolidate' && result.consolidated_prompt) {
+                contentDiv.innerHTML = `✅ 統合されたプロンプト設定:\n\n${result.consolidated_prompt}`;
+            } else {
+                contentDiv.innerHTML = `📊 類似性分析結果:\n\n${result.analysis}`;
+            }
+        }
+        
+        function displaySynergyResults(result) {
+            const scoreDiv = document.getElementById('similarity-score');
+            const contentDiv = document.getElementById('results-content');
+            const score = result.synergy_score;
+            
+            // シナジースコア表示
+            let scoreClass = 'score-low';
+            let statusIcon = '💤';
+            let statusText = '低シナジー - 統合効果は限定的';
+            
+            if (score >= 7) {
+                scoreClass = 'score-high';
+                statusIcon = '⚡';
+                statusText = '高シナジー - 統合で大幅な高度化が期待';
+            } else if (score >= 4) {
+                scoreClass = 'score-medium';
+                statusIcon = '🔋';
+                statusText = '中程度のシナジー - 一部効果が期待';
+            }
+            
+            scoreDiv.className = `similarity-score ${scoreClass}`;
+            scoreDiv.innerHTML = `
+                <span class="status-icon">${statusIcon}</span>
+                シナジースコア: ${score}/10 - ${statusText}
+            `;
+            
+            // 結果表示
+            if (result.action === 'synergize' && result.synergized_prompt) {
+                contentDiv.innerHTML = `🚀 高度化された統合プロンプト:\n\n${result.synergized_prompt}`;
+            } else {
+                contentDiv.innerHTML = `⚡ シナジー分析結果:\n\n${result.analysis}`;
+            }
+        }
+        
+        // GPTsデータの読み込み
+        async function loadGPTsData() {
+            try {
+                const response = await fetch('/api/gpts');
+                const result = await response.json();
+                
+                if (result.success) {
+                    gptsData = result.data;
+                    renderGPTsCanvas();
+                } else {
+                    console.error('GPTsデータの読み込みに失敗:', result.error);
+                }
+            } catch (error) {
+                console.error('GPTsデータの読み込みエラー:', error);
+            }
+        }
+        
+        function initThreeJS() {
+            const canvas = document.getElementById('gpts-canvas');
+            const instructions = canvas.querySelector('.canvas-instructions');
+            
+            // Three.jsのシーン初期化
+            scene = new THREE.Scene();
+            camera = new THREE.PerspectiveCamera(75, canvas.offsetWidth / canvas.offsetHeight, 0.1, 1000);
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            
+            renderer.setSize(canvas.offsetWidth, canvas.offsetHeight);
+            renderer.setClearColor(0x000000, 0);
+            renderer.domElement.style.background = 'transparent';
+            canvas.appendChild(renderer.domElement);
+            
+            // カメラ位置設定
+            camera.position.z = 400;
+            
+            // 球面グループを作成
+            sphereGroup = new THREE.Group();
+            scene.add(sphereGroup);
+            
+            // 球面の表面を可視化するためのワイヤーフレーム球体を追加
+            const sphereGeometry = new THREE.SphereGeometry(150, 32, 16);
+            const sphereMaterial = new THREE.MeshBasicMaterial({ 
+                color: 0x007bff,
+                wireframe: true,
+                transparent: true,
+                opacity: 0.2
+            });
+            const guideSphere = new THREE.Mesh(sphereGeometry, sphereMaterial);
+            sphereGroup.add(guideSphere);
+            
+            // 環境光とディレクショナルライト
+            const ambientLight = new THREE.AmbientLight(0x404040, 0.6);
+            scene.add(ambientLight);
+            
+            const directionalLight = new THREE.DirectionalLight(0xffffff, 1.0);
+            directionalLight.position.set(1, 1, 1);
+            scene.add(directionalLight);
+            
+            // マウスイベントリスナーの追加
+            canvas.addEventListener('mousedown', onMouseDown);
+            canvas.addEventListener('mousemove', onMouseMove);
+            canvas.addEventListener('mouseup', onMouseUp);
+            canvas.addEventListener('mouseleave', onMouseUp);
+            
+            // タッチイベントリスナーの追加（モバイル対応）
+            canvas.addEventListener('touchstart', onTouchStart);
+            canvas.addEventListener('touchmove', onTouchMove);
+            canvas.addEventListener('touchend', onTouchEnd);
+            
+            // クリックイベントリスナー
+            canvas.addEventListener('click', onCanvasClick);
+            
+            // ウィンドウリサイズイベント
+            window.addEventListener('resize', onWindowResize);
+            
+            // アニメーションループ開始
+            animate();
+        }
+        
+        function onWindowResize() {
+            if (!camera || !renderer) return;
+            
+            const canvas = document.getElementById('gpts-canvas');
+            camera.aspect = canvas.offsetWidth / canvas.offsetHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(canvas.offsetWidth, canvas.offsetHeight);
+        }
+        
+        function renderGPTsCanvas() {
+            const canvas = document.getElementById('gpts-canvas');
+            const instructions = canvas.querySelector('.canvas-instructions');
+            
+            if (gptsData.length === 0) {
+                instructions.textContent = 'GPTsデータが見つかりません';
+                return;
+            }
+            
+            // Three.jsが初期化されていない場合は初期化
+            if (!scene) {
+                initThreeJS();
+            }
+            
+            // 指示テキストを非表示
+            instructions.style.display = 'none';
+            
+            // 既存のGPT球体をクリア
+            gptSpheres.forEach(sphere => {
+                sphereGroup.remove(sphere.mesh);
+            });
+            gptSpheres = [];
+            
+            // GPTsの3D球体を作成
+            gptsData.forEach(gpt => {
+                const geometry = new THREE.SphereGeometry(12, 16, 12);
+                const material = new THREE.MeshLambertMaterial({ 
+                    color: 0x007bff,
+                    emissive: 0x002244
+                });
+                const sphere = new THREE.Mesh(geometry, material);
+                
+                // 3D座標を設定
+                sphere.position.set(gpt.x, gpt.y, gpt.z);
+                
+                // GPTデータを保存
+                sphere.userData = {
+                    gptId: gpt.id,
+                    gptName: gpt.name || gpt.id,
+                    selected: false
+                };
+                
+                sphereGroup.add(sphere);
+                gptSpheres.push({
+                    mesh: sphere,
+                    gptId: gpt.id,
+                    originalColor: 0x007bff
+                });
+            });
+        }
+        
+        function animate() {
+            requestAnimationFrame(animate);
+            
+            if (renderer && scene && camera) {
+                renderer.render(scene, camera);
+            }
+        }
+        
+        // マウス・タッチイベントハンドラー
+        function onMouseDown(event) {
+            isDragging = true;
+            previousMousePosition = {
+                x: event.clientX,
+                y: event.clientY
+            };
+        }
+        
+        function onMouseMove(event) {
+            if (isDragging && sphereGroup) {
+                const deltaMove = {
+                    x: event.clientX - previousMousePosition.x,
+                    y: event.clientY - previousMousePosition.y
+                };
+                
+                const deltaRotationQuaternion = new THREE.Quaternion()
+                    .setFromEuler(new THREE.Euler(
+                        toRadians(deltaMove.y * 0.5),
+                        toRadians(deltaMove.x * 0.5),
+                        0,
+                        'XYZ'
+                    ));
+                
+                sphereGroup.quaternion.multiplyQuaternions(deltaRotationQuaternion, sphereGroup.quaternion);
+                
+                previousMousePosition = {
+                    x: event.clientX,
+                    y: event.clientY
+                };
+            } else {
+                // ホバー効果の処理
+                handleHover(event);
+            }
+        }
+        
+        function handleHover(event) {
+            const canvas = document.getElementById('gpts-canvas');
+            const rect = canvas.getBoundingClientRect();
+            
+            const mouse = new THREE.Vector2();
+            mouse.x = ((event.clientX - rect.left) / canvas.offsetWidth) * 2 - 1;
+            mouse.y = -((event.clientY - rect.top) / canvas.offsetHeight) * 2 + 1;
+            
+            raycaster.setFromCamera(mouse, camera);
+            const intersects = raycaster.intersectObjects(gptSpheres.map(s => s.mesh));
+            
+            // 前回のホバー球体をリセット
+            if (hoveredSphere && !hoveredSphere.userData.selected) {
+                hoveredSphere.scale.set(1.0, 1.0, 1.0);
+                hoveredSphere.material.emissive.setHex(0x002244);
+            }
+            
+            hoveredSphere = null;
+            
+            // 新しいホバー球体を設定
+            if (intersects.length > 0) {
+                const sphere = intersects[0].object;
+                if (!sphere.userData.selected) {
+                    sphere.scale.set(1.15, 1.15, 1.15);
+                    sphere.material.emissive.setHex(0x004488);
+                    hoveredSphere = sphere;
+                }
+                canvas.style.cursor = 'pointer';
+            } else {
+                canvas.style.cursor = 'grab';
+            }
+        }
+        
+        function onMouseUp() {
+            isDragging = false;
+        }
+        
+        function onTouchStart(event) {
+            if (event.touches.length === 1) {
+                isDragging = true;
+                previousMousePosition = {
+                    x: event.touches[0].clientX,
+                    y: event.touches[0].clientY
+                };
+            }
+        }
+        
+        function onTouchMove(event) {
+            if (!isDragging || !sphereGroup || event.touches.length !== 1) return;
+            
+            event.preventDefault();
+            
+            const deltaMove = {
+                x: event.touches[0].clientX - previousMousePosition.x,
+                y: event.touches[0].clientY - previousMousePosition.y
+            };
+            
+            const deltaRotationQuaternion = new THREE.Quaternion()
+                .setFromEuler(new THREE.Euler(
+                    toRadians(deltaMove.y * 0.5),
+                    toRadians(deltaMove.x * 0.5),
+                    0,
+                    'XYZ'
+                ));
+            
+            sphereGroup.quaternion.multiplyQuaternions(deltaRotationQuaternion, sphereGroup.quaternion);
+            
+            previousMousePosition = {
+                x: event.touches[0].clientX,
+                y: event.touches[0].clientY
+            };
+        }
+        
+        function onTouchEnd() {
+            isDragging = false;
+        }
+        
+        function onCanvasClick(event) {
+            // ドラッグ中はクリックを無効化
+            if (isDragging) return;
+            
+            const canvas = document.getElementById('gpts-canvas');
+            const rect = canvas.getBoundingClientRect();
+            
+            const mouse = new THREE.Vector2();
+            mouse.x = ((event.clientX - rect.left) / canvas.offsetWidth) * 2 - 1;
+            mouse.y = -((event.clientY - rect.top) / canvas.offsetHeight) * 2 + 1;
+            
+            raycaster.setFromCamera(mouse, camera);
+            
+            // レイキャスティングの精度を向上させるため、より大きなバウンディングボックスを使用
+            const intersects = raycaster.intersectObjects(gptSpheres.map(s => s.mesh));
+            
+            if (intersects.length > 0) {
+                const clickedSphere = intersects[0].object;
+                selectGPT(clickedSphere.userData.gptId);
+            }
+        }
+        
+        function toRadians(angle) {
+            return angle * (Math.PI / 180);
+        }
+        
+        async function selectGPT(gptId) {
+            // 3D球体から該当するGPTを見つける
+            const gptSphere = gptSpheres.find(s => s.gptId === gptId);
+            if (!gptSphere) return;
+            
+            const isSelected = selectedGPTs.includes(gptId);
+            
+            if (isSelected) {
+                // 選択解除
+                const removedIndex = selectedGPTs.indexOf(gptId);
+                selectedGPTs = selectedGPTs.filter(id => id !== gptId);
+                gptSphere.mesh.material.color.setHex(gptSphere.originalColor);
+                gptSphere.mesh.material.emissive.setHex(0x002244);
+                gptSphere.mesh.userData.selected = false;
+                
+                // UIからデータをクリア（削除された位置に基づいて）
+                clearGPTDataFromUI(removedIndex + 1);
+                
+                // 残りのGPTsを正しい順序で再配置
+                await reorderGPTsInUI();
+            } else if (selectedGPTs.length < 2) {
+                // 選択
+                selectedGPTs.push(gptId);
+                gptSphere.mesh.material.color.setHex(0x28a745);
+                gptSphere.mesh.material.emissive.setHex(0x004422);
+                gptSphere.mesh.userData.selected = true;
+                
+                // 即座にUIにデータを反映
+                await loadGPTDataToUIRealtime(gptId, selectedGPTs.length);
+            } else {
+                // 既に2つ選択済み
+                alert('最大2つまでしか選択できません');
+                return;
+            }
+            
+            updateSelectionInfo();
+            updateSphereStates();
+        }
+        
+        function updateSelectionInfo() {
+            const countElement = document.getElementById('selection-count');
+            countElement.textContent = `選択中: ${selectedGPTs.length}/2`;
+        }
+        
+        function updateSphereStates() {
+            gptSpheres.forEach(gptSphere => {
+                const gptId = gptSphere.gptId;
+                const isSelected = selectedGPTs.includes(gptId);
+                
+                if (isSelected) {
+                    gptSphere.mesh.material.color.setHex(0x28a745);
+                    gptSphere.mesh.material.emissive.setHex(0x004422);
+                    gptSphere.mesh.userData.selected = true;
+                    gptSphere.mesh.scale.set(1.2, 1.2, 1.2);
+                } else if (selectedGPTs.length >= 2) {
+                    gptSphere.mesh.material.color.setHex(0x6c757d);
+                    gptSphere.mesh.material.emissive.setHex(0x222222);
+                    gptSphere.mesh.userData.selected = false;
+                    gptSphere.mesh.scale.set(0.8, 0.8, 0.8);
+                } else {
+                    gptSphere.mesh.material.color.setHex(gptSphere.originalColor);
+                    gptSphere.mesh.material.emissive.setHex(0x002244);
+                    gptSphere.mesh.userData.selected = false;
+                    gptSphere.mesh.scale.set(1.0, 1.0, 1.0);
+                }
+            });
+        }
+        
+        
+        async function loadGPTDataToUIRealtime(gptId, agentNumber) {
+            try {
+                const response = await fetch(`/api/gpts/${gptId}`);
+                const result = await response.json();
+                
+                if (result.success) {
+                    loadGPTDataToUI(result.data, agentNumber);
+                    console.log(`✅ GPT "${gptId}" データをAgent ${agentNumber}に読み込み完了`);
+                } else {
+                    console.error(`❌ GPT "${gptId}" データの読み込み失敗:`, result.error);
+                }
+            } catch (error) {
+                console.error(`❌ GPT "${gptId}" データ読み込みエラー:`, error);
+            }
+        }
+        
+        function clearGPTDataFromUI(agentNumber) {
+            // Instructions をクリア
+            const instructionsTextarea = document.getElementById(`instructions${agentNumber}`);
+            instructionsTextarea.value = '';
+            
+            // Tools をクリア
+            const toolCheckboxes = document.querySelectorAll(`input[name="tools${agentNumber}"]`);
+            toolCheckboxes.forEach(checkbox => {
+                checkbox.checked = false;
+            });
+            
+            console.log(`🧹 Agent ${agentNumber} のデータをクリア完了`);
+        }
+        
+        async function reorderGPTsInUI() {
+            // 全てのUIをクリア
+            clearGPTDataFromUI(1);
+            clearGPTDataFromUI(2);
+            
+            // 現在選択中のGPTsを順序通りに再読み込み
+            for (let i = 0; i < selectedGPTs.length; i++) {
+                await loadGPTDataToUIRealtime(selectedGPTs[i], i + 1);
+            }
+        }
+        
+        function loadGPTDataToUI(gptData, agentNumber) {
+            // Instructions を設定
+            const instructionsTextarea = document.getElementById(`instructions${agentNumber}`);
+            instructionsTextarea.value = gptData.instructions || '';
+            
+            // Tools を設定
+            const toolCheckboxes = document.querySelectorAll(`input[name="tools${agentNumber}"]`);
+            toolCheckboxes.forEach(checkbox => {
+                checkbox.checked = false; // 一旦全てリセット
+            });
+            
+            if (gptData.tools) {
+                Object.entries(gptData.tools).forEach(([toolName, enabled]) => {
+                    if (enabled) {
+                        const checkbox = document.querySelector(`input[name="tools${agentNumber}"][value="${toolName}"]`);
+                        if (checkbox) {
+                            checkbox.checked = true;
+                        }
+                    }
+                });
+            }
+        }
+        
+        // ページ読み込み時の初期化
+        window.addEventListener('load', async () => {
+            // GPTsデータの読み込み
+            await loadGPTsData();
+            
+            // ヘルスチェック
+            try {
+                const response = await fetch('/health');
+                const health = await response.json();
+                
+                if (!health.api_key_configured) {
+                    alert('⚠️ 警告: Claude API キーが設定されていません。\n.envファイルにANTHROPIC_API_KEYを設定してください。');
+                }
+            } catch (error) {
+                console.warn('ヘルスチェックに失敗:', error);
+            }
+        });
+    </script>
+</body>
+</html>
